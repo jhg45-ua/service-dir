@@ -1,11 +1,86 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import ServiceCard from '../components/ServiceCard.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const services = [
+  { 
+    name: "Appwrite", 
+    url_ts: "http://100.109.21.11:8001", 
+    url_local: "http://192.168.1.39:8001",
+  },
+  { 
+    name: "Portainer", 
+    url_ts: "https://100.109.21.11:9443", 
+    url_local: "https://192.168.1.39:9443",
+  },
+  { 
+    name: "Glance", 
+    url_ts: "http://100.109.21.11:81", 
+    url_local: "http://192.168.1.39:81",
+  },
+  { 
+    name: "Gitea", 
+    url_ts: "http://100.109.21.11:3000", 
+    url_local: "http://192.168.1.39:3000",
+  },
+  { 
+    name: "Calibre Web", 
+    url_ts: "http://100.93.159.95:31067", 
+    url_local: "http://192.168.1.90:31067",
+  },
+  { 
+    name: "Jellyfin", 
+    url_ts: "http://100.93.159.95:30013", 
+    url_local: "http://192.168.1.90:30013",
+  },
+];
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="Directorio de Servicios">
+	<main>
+		<div class="container">
+			<h1>Directorio de Servicios</h1>
+			<p class="subtitle">Accede a todos tus servicios desde un solo lugar</p>
+			
+			<div class="services-grid">
+				{services.map(service => (
+					<ServiceCard 
+						name={service.name}
+						url_ts={service.url_ts}
+						url_local={service.url_local}
+					/>
+				))}
+			</div>
+		</div>
+	</main>
 </Layout>
+
+<style>
+	.subtitle {
+		text-align: center;
+		color: #666;
+		font-size: 1.1rem;
+		margin-bottom: 3rem;
+		font-weight: 300;
+	}
+
+	.services-grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+		gap: 1.5rem;
+		max-width: 1000px;
+		margin: 0 auto;
+	}
+
+	@media (max-width: 640px) {
+		.services-grid {
+			grid-template-columns: 1fr;
+			gap: 1rem;
+		}
+		
+		.subtitle {
+			font-size: 1rem;
+			margin-bottom: 2rem;
+		}
+	}
+</style>

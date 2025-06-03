@@ -1,0 +1,92 @@
+---
+export interface Props {
+	name: string;
+	url_ts: string;
+	url_local: string;
+}
+
+const { name, url_ts, url_local } = Astro.props;
+---
+
+<div class="service-card">
+	<h3 class="service-name">{name}</h3>
+	<div class="service-links">
+		<a href={url_ts} target="_blank" rel="noopener noreferrer" class="service-link primary">
+			Tailscale
+		</a>
+		<a href={url_local} target="_blank" rel="noopener noreferrer" class="service-link secondary">
+			Local
+		</a>
+	</div>
+</div>
+
+<style>
+	.service-card {
+		background: white;
+		border-radius: 12px;
+		padding: 1.5rem;
+		box-shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+		transition: all 0.3s ease;
+		border: 1px solid #f0f0f0;
+	}
+
+	.service-card:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 4px 30px rgba(0, 0, 0, 0.12);
+	}
+
+	.service-name {
+		font-size: 1.25rem;
+		font-weight: 500;
+		color: #333;
+		margin-bottom: 1rem;
+		text-align: center;
+	}
+
+	.service-links {
+		display: flex;
+		gap: 0.75rem;
+		justify-content: center;
+	}
+
+	.service-link {
+		padding: 0.75rem 1.5rem;
+		text-decoration: none;
+		border-radius: 8px;
+		font-weight: 500;
+		font-size: 0.9rem;
+		transition: all 0.2s ease;
+		text-align: center;
+		min-width: 80px;
+	}
+
+	.service-link.primary {
+		background: #333;
+		color: white;
+	}
+
+	.service-link.primary:hover {
+		background: #555;
+	}
+
+	.service-link.secondary {
+		background: #f8f9fa;
+		color: #666;
+		border: 1px solid #e9ecef;
+	}
+
+	.service-link.secondary:hover {
+		background: #e9ecef;
+		color: #333;
+	}
+
+	@media (max-width: 480px) {
+		.service-links {
+			flex-direction: column;
+		}
+		
+		.service-link {
+			width: 100%;
+		}
+	}
+</style>
