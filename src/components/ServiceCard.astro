@@ -11,14 +11,59 @@ const { name, url_ts, url_local } = Astro.props;
 <div class="service-card">
 	<h3 class="service-name">{name}</h3>
 	<div class="service-links">
-		<a href={url_ts} target="_blank" rel="noopener noreferrer" class="service-link primary">
+		<a href={url_ts} target="_blank" rel="noopener noreferrer" class="service-link primary tailscale-link">
 			Tailscale
 		</a>
-		<a href={url_local} target="_blank" rel="noopener noreferrer" class="service-link secondary">
+		<a href={url_local} target="_blank" rel="noopener noreferrer" class="service-link secondary local-link">
 			Local
+		</a>
+		<a href="#" class="service-link auto-link hidden" target="_blank" rel="noopener noreferrer">
+			Acceder
 		</a>
 	</div>
 </div>
+
+<script define:vars={{ name, url_ts, url_local }}>
+	import { clientInfo } from '../utils/clientInfo.js';
+
+	// Función para configurar enlaces automáticos basados en Tailscale
+	async function setupAutoLinks() {
+		try {
+			const data = await clientInfo.getConnectionInfo();
+			
+			const serviceCard = document.querySelector(`[data-service="${name}"]`) || 
+			                   Array.from(document.querySelectorAll('.service-card'))
+			                        .find(card => card.querySelector('.service-name')?.textContent === name);
+			
+			if (serviceCard && data.isTailscale) {
+				// Si está usando Tailscale, priorizar el enlace Tailscale
+				const autoLink = serviceCard.querySelector('.auto-link');
+				const tailscaleLink = serviceCard.querySelector('.tailscale-link');
+				const localLink = serviceCard.querySelector('.local-link');
+				
+				if (autoLink && tailscaleLink && localLink) {
+					autoLink.href = url_ts;
+					autoLink.classList.remove('hidden');
+					autoLink.classList.add('primary');
+					autoLink.textContent = '🔗 Acceder (Tailscale)';
+					
+					// Hacer menos prominentes los otros enlaces
+					tailscaleLink.classList.add('dimmed');
+					localLink.classList.add('dimmed');
+				}
+			}
+		} catch (error) {
+			console.error('Error setting up auto links:', error);
+		}
+	}
+	
+	// Ejecutar cuando el DOM esté listo
+	if (document.readyState === 'loading') {
+		document.addEventListener('DOMContentLoaded', setupAutoLinks);
+	} else {
+		setupAutoLinks();
+	}
+</script>
 
 <style>
 	.service-card {
@@ -78,6 +123,25 @@ const { name, url_ts, url_local } = Astro.props;
 	.service-link.secondary:hover {
 		background: #e9ecef;
 		color: #333;
+	}
+	
+	.service-link.auto-link {
+		background: linear-gradient(135deg, #4c1d95, #7c3aed);
+		color: white;
+		font-weight: 600;
+	}
+	
+	.service-link.auto-link:hover {
+		background: linear-gradient(135deg, #3c1d75, #6c2acd);
+	}
+	
+	.service-link.dimmed {
+		opacity: 0.6;
+		font-size: 0.8rem;
+	}
+	
+	.hidden {
+		display: none;
 	}
 
 	@media (max-width: 480px) {

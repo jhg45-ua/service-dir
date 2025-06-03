@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import ServiceCard from '../components/ServiceCard.astro';
+import TailscaleStatus from '../components/TailscaleStatus.astro';
 
 const services = [
   { 
@@ -37,6 +38,7 @@ const services = [
 ---
 
 <Layout title="Directorio de Servicios">
+	<TailscaleStatus />
 	<main>
 		<div class="container">
 			<h1>Directorio de Servicios</h1>

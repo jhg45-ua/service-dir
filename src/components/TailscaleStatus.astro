@@ -1,0 +1,156 @@
+---
+// filepath: /home/user1/service-dir/src/components/TailscaleStatus.astro
+---
+
+<div id="tailscale-status" class="connection-status hidden">
+	<div class="status-message">
+		<svg class="status-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+			<path d="M12 2L13.09 8.26L20 9L13.09 9.74L12 16L10.91 9.74L4 9L10.91 8.26L12 2Z" fill="currentColor"/>
+		</svg>
+		<div class="status-content">
+			<span class="status-text"></span>
+			<span class="status-detail"></span>
+		</div>
+	</div>
+</div>
+
+<script>
+	import { clientInfo } from '../utils/clientInfo.js';
+
+	// Función para verificar el estado de conexión
+	async function checkConnectionStatus() {
+		try {
+			const data = await clientInfo.getConnectionInfo();
+			
+			const statusElement = document.getElementById('tailscale-status');
+			const statusText = statusElement?.querySelector('.status-text');
+			const statusDetail = statusElement?.querySelector('.status-detail');
+			
+			if (statusElement && statusText && statusDetail) {
+				let message = '';
+				let detail = '';
+				let className = '';
+				
+				if (data.isTailscale) {
+					message = '🔗 Conectado vía Tailscale';
+					detail = 'Usando enlaces privados seguros';
+					className = 'tailscale';
+				} else if (data.isLocal) {
+					message = '🏠 Conexión local';
+					detail = 'Accediendo desde la red local';
+					className = 'local';
+				} else {
+					message = '🌐 Conexión externa';
+					detail = 'Considera usar Tailscale para mayor seguridad';
+					className = 'external';
+				}
+				
+				statusText.textContent = message;
+				statusDetail.textContent = detail;
+				statusElement.className = `connection-status visible ${className}`;
+			}
+		} catch (error) {
+			console.error('Error checking connection status:', error);
+			
+			// Fallback: mostrar mensaje genérico
+			const statusElement = document.getElementById('tailscale-status');
+			const statusText = statusElement?.querySelector('.status-text');
+			const statusDetail = statusElement?.querySelector('.status-detail');
+			
+			if (statusElement && statusText && statusDetail) {
+				statusText.textContent = '🌐 Conexión detectada';
+				statusDetail.textContent = 'Verificando tipo de conexión...';
+				statusElement.className = 'connection-status visible local';
+			}
+		}
+	}
+	
+	// Ejecutar al cargar la página
+	document.addEventListener('DOMContentLoaded', checkConnectionStatus);
+</script>
+
+<style>
+	.connection-status {
+		position: fixed;
+		top: 1rem;
+		right: 1rem;
+		color: white;
+		padding: 0.75rem 1rem;
+		border-radius: 8px;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+		z-index: 1000;
+		max-width: 320px;
+		transition: all 0.3s ease;
+	}
+	
+	.connection-status.tailscale {
+		background: linear-gradient(135deg, #4c1d95, #7c3aed);
+	}
+	
+	.connection-status.local {
+		background: linear-gradient(135deg, #059669, #10b981);
+	}
+	
+	.connection-status.external {
+		background: linear-gradient(135deg, #dc2626, #ef4444);
+	}
+	
+	.connection-status.hidden {
+		opacity: 0;
+		transform: translateY(-10px);
+		pointer-events: none;
+	}
+	
+	.connection-status.visible {
+		opacity: 1;
+		transform: translateY(0);
+	}
+	
+	.status-message {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.5rem;
+	}
+	
+	.status-icon {
+		width: 20px;
+		height: 20px;
+		flex-shrink: 0;
+		margin-top: 0.1rem;
+	}
+	
+	.status-content {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+	
+	.status-text {
+		font-size: 0.875rem;
+		font-weight: 600;
+		line-height: 1.2;
+	}
+	
+	.status-detail {
+		font-size: 0.75rem;
+		opacity: 0.9;
+		line-height: 1.3;
+	}
+	
+	@media (max-width: 768px) {
+		.connection-status {
+			top: 0.5rem;
+			right: 0.5rem;
+			left: 0.5rem;
+			max-width: none;
+		}
+		
+		.status-text {
+			font-size: 0.8rem;
+		}
+		
+		.status-detail {
+			font-size: 0.7rem;
+		}
+	}
+</style>
